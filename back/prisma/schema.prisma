@@ -1,13 +1,51 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
+generator client {
+  provider = "prisma-client-js"
+}
 
 datasource db {
   provider = "postgresql"
 }
 
-generator client {
-  provider = "prisma-client"
-  output   = "../generated"
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model Challanges {
+  id              String            @id(map: "challanges_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id_challange    String            @unique
+  name_kata       String?
+  category        String?
+  rank            Int?              @db.SmallInt
+  Challanges_Tags Challanges_Tags[]
+  User_Completed  User_Completed[]
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model Challanges_Tags {
+  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tags_id      String      @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  challange_id String?
+  Challanges   Challanges? @relation(fields: [challange_id], references: [id_challange], onDelete: NoAction, onUpdate: NoAction)
+  Tags         Tags        @relation(fields: [tags_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model Tags {
+  id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tag_name        String
+  Challanges_Tags Challanges_Tags[]
+}
+
+model User {
+  id_user        String           @id(map: "user_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome_user      String?
+  User_Completed User_Completed[]
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model User_Completed {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  challange_id String     @default(dbgenerated("now()"))
+  user_id      String?    @db.Uuid
+  language     String?    @db.VarChar
+  completedAt  DateTime?  @db.Timestamptz(6)
+  Challanges   Challanges @relation(fields: [challange_id], references: [id_challange], onDelete: NoAction, onUpdate: NoAction)
+  User         User?      @relation(fields: [user_id], references: [id_user], onDelete: NoAction, onUpdate: NoAction)
 }
