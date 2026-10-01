@@ -11,9 +11,14 @@ export const geral = async (req: Request, res: Response) => {
 
         const resultado = await Processamento(username);
 
+        return res.status(202).json({
+          status: 'processing',
+          message: 'analise do perfil iniciada com sucesso',
+          username: username,
+        });
+
       }catch(error){
         return res.status(500).json({erro: 'Erro ao processsar'});
       }
       
     }
-
