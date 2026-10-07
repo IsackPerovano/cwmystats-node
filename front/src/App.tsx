@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import './App.css'
 
@@ -8,22 +7,31 @@ const App = () => {
   const [dadoBack, setDadoBack] = useState();
   
 
-  const Enviar = async () => {
-
-   const req = await fetch('http://localhost:3000/pesquisar', {
-    method: "POST",
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(dado),
-   });
-
-    const dadoDoBack = await req.json();
-    setDadoBack(dadoDoBack);
-  }
-
   const handClick = () => {
-    Enviar();
+      Enviar();
   }
+ 
 
+  const Enviar = async () => {
+  try{
+    const req = await fetch('http://localhost:3000/pesquisar', {
+      method: "POST",
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ username: dado }),
+    });
+
+    if(!req.ok){
+      const textError = await req.text();
+      console.error('Erro no servidor (${req.status})', textError);
+    }
+
+    const data = await req.json();
+    setDadoBack(data.message);
+  
+  }catch(error){
+    console.log('Erro ao se comunicar como server', error);
+    }
+  }
   return (
       <div className="flex m-3">
         <h3 className="m-3">insira seu Username</h3>
@@ -31,13 +39,11 @@ const App = () => {
         />
         <input onClick={handClick} className="bg-blue-300 border-2 rounded-2xl ml-2" type="button" value="pesquisar" />
 
-        <h5>{dadoBack}</h5>
+        <h5 className='flex'>{dadoBack}</h5>
 
 
       </div>
-
-
-  )
+    )
 }
 
 export default App 

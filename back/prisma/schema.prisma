@@ -29,7 +29,7 @@ model Challanges_Tags {
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model Tags {
   id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tag_name        String
+  tag_name        String            @unique
   Challanges_Tags Challanges_Tags[]
 }
 
@@ -42,10 +42,12 @@ model User {
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model User_Completed {
   id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  challange_id String     @default(dbgenerated("now()"))
+  challange_id String
   user_id      String?    @db.Uuid
   language     String?    @db.VarChar
   completedAt  DateTime?  @db.Timestamptz(6)
   Challanges   Challanges @relation(fields: [challange_id], references: [id_challange], onDelete: NoAction, onUpdate: NoAction)
   User         User?      @relation(fields: [user_id], references: [id_user], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([user_id, challange_id], map: "user_id_challange_id_unique")
 }
