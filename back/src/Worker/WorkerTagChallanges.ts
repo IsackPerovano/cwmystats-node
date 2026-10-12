@@ -2,8 +2,9 @@ import { Worker, Job } from "bullmq";
 import { prisma } from "../Config/prisma.js"
 import { randomUUID } from "node:crypto";
 import { myQueue } from "../Config/redis.js";
+import { connection } from "../Config/redis.js";
 
-const worker = new Worker('cwmystats', async (job:Job) => {
+export const WorkerTagChallanges = new Worker('cwmystats', async (job:Job) => {
     const { kata_id } = job.data
     const {id_tag} = job.data
 
@@ -18,4 +19,4 @@ const worker = new Worker('cwmystats', async (job:Job) => {
             challange_id: kata_id,
         },
         update: {},  
-})}})
+})}}, { connection })

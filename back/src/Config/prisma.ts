@@ -1,3 +1,13 @@
-import {  PrismaClient } from "@prisma/client";
+import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
+import pg from 'pg';
 
-export const prisma = new PrismaClient();
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+});
+
+// Cria o adaptador do Prisma
+const adapter = new PrismaPg(pool);
+
+// Instancia o PrismaClient passando o adaptador obrigatoriamente
+export const prisma = new PrismaClient({ adapter });

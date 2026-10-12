@@ -39,7 +39,7 @@ const App = () => {
         />
         <input onClick={handClick} className="bg-blue-300 border-2 rounded-2xl ml-2" type="button" value="pesquisar" />
 
-        <h5 className='flex'>{dadoBack}</h5>
+        <h5 className='m-2 flex flex-col'>{dadoBack}</h5>
 
 
       </div>

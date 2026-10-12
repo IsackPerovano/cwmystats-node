@@ -43,11 +43,11 @@ model User {
 model User_Completed {
   id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   challange_id String
-  user_id      String?    @db.Uuid
-  language     String?    @db.VarChar
+  user_id      String     @db.Uuid     // <--- Removido o '?'
+  language     String     @db.VarChar  // <--- Removido o '?'
   completedAt  DateTime?  @db.Timestamptz(6)
   Challanges   Challanges @relation(fields: [challange_id], references: [id_challange], onDelete: NoAction, onUpdate: NoAction)
-  User         User?      @relation(fields: [user_id], references: [id_user], onDelete: NoAction, onUpdate: NoAction)
+  User         User       @relation(fields: [user_id], references: [id_user], onDelete: NoAction, onUpdate: NoAction)
 
-  @@unique([user_id, challange_id], map: "user_id_challange_id_unique")
+  @@unique([user_id, challange_id, language], map: "user_id_challange_id_language_unique")
 }

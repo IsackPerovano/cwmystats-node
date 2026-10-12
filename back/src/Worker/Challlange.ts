@@ -1,7 +1,7 @@
 import { Worker, Job } from "bullmq";
-import { myQueue } from "../Config/redis.js";
+import { connection, myQueue } from "../Config/redis.js";
 
-const worker = new Worker('cwmystats', async(job: Job) => {
+export const Challlange = new Worker('cwmystats', async(job: Job) => {
     const { kata_id } = job.data;
 
     if(job.name === 'Desafios'){
@@ -14,4 +14,5 @@ const worker = new Worker('cwmystats', async(job: Job) => {
     await myQueue.add('ProcessamentoDesafioTags', { kata_id });
     await myQueue.add('ProcessamentoDesafioUsuario', { dadoC });
     await myQueue.add('ProcessamentoDesafio', { dadoC });
-}})
+
+}}, { connection } )
