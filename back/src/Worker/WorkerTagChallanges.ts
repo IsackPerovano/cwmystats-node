@@ -10,7 +10,7 @@ export const WorkerTagChallanges = new Worker('cwmystats', async (job:Job) => {
 
     if(job.name === 'ProcessamentoDesafioTags'){    
 
-    const tags = await prisma.challanges_Tags.upsert({
+    await prisma.challanges_Tags.upsert({
         where: {
             id: id_tag
         },

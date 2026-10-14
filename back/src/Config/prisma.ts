@@ -1,13 +1,11 @@
-import { PrismaClient } from '@prisma/client';
-import { PrismaPg } from '@prisma/adapter-pg';
+import 'dotenv/config'; 
 import pg from 'pg';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@prisma/client';
 
-const pool = new pg.Pool({
-  connectionString: process.env.DATABASE_URL,
-});
+const connectionString = `${process.env.DATABASE_URL}`;
 
-// Cria o adaptador do Prisma
+const pool = new pg.Pool({ connectionString });
 const adapter = new PrismaPg(pool);
 
-// Instancia o PrismaClient passando o adaptador obrigatoriamente
 export const prisma = new PrismaClient({ adapter });

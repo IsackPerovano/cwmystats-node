@@ -35,7 +35,7 @@ model Tags {
 
 model User {
   id_user        String           @id(map: "user_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome_user      String?
+  nome_user      String?          @unique // <--- Adicione o @unique aqui!
   User_Completed User_Completed[]
 }
 

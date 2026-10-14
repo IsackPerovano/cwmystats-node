@@ -1,50 +1,56 @@
 import { Worker, Job } from "bullmq";
-import { prisma } from "../Config/prisma.js"
+import { prisma } from "../Config/prisma.js";
 import { randomUUID } from "node:crypto";
-import { myQueue } from "../Config/redis.js";
 import { connection } from "../Config/redis.js";
 
-export const WorkerUserCompleted = new Worker('cwmystats', async (job:Job) => {
-    console.log(`\n--------------------------------------------------`);
-    console.log('[Worker]Teste para averiguar recebimento', job.data);
+console.log(" [WorkerInit] WorkerUserCompleted rodando...");
 
-    try{
-        if(job.name === 'ProcessamentoDesafioUsuario'){    
-            const { dadoU, id_user } = job.data
+export const WorkerUserCompleted = new Worker('cwmystats', async (job: Job) => {
+    console.log(` [WorkerUserCompleted] Job recebido ID: ${job.id}`);
 
-            if(!dadoU || !id_user){
-              return console.log('Erro, dado ou user estão vazios');
+    try {
+        if (job.name === 'ProcessamentoDesafioUsuario') {
+            const { dadoU, id_user } = job.data;
+
+            if (!dadoU || !id_user) {
+                console.log(' [WorkerUserCompleted] Erro: dadoU ou id_user estão vazios');
+                return;
             }
 
+            if (!dadoU.data || !Array.isArray(dadoU.data)) return;
 
-            for(const lang of dadoU.completedLanguages){
-                
-                let number = randomUUID(); 
-                const tags = await prisma.user_Completed.upsert({
-                    where: {
-                        user_id_challange_id_language: {
+            for (const item of dadoU.data) {
+                const kata_id = item.id;
+                const completedDate = item.completedAt ? new Date(item.completedAt) : new Date();
+                const languages: string[] = item.completedLanguages || ["unknown"];
+
+                for (const lang of languages) {
+                    await prisma.user_Completed.upsert({
+                        where: {
+                            user_id_challange_id_language: {
+                                user_id: id_user,
+                                challange_id: kata_id,
+                                language: lang,
+                            }
+                        },
+                        create: {
+                            id: randomUUID(),
+                            challange_id: kata_id,
                             user_id: id_user,
-                            challange_id: dadoU.id,
                             language: lang,
-                        }
-                    },
-                    create: {
-                        id: number,
-                        challange_id: dadoU.id,
-                        user_id: id_user,
-                        language: lang,
-                        completedAt: dadoU.completedAt
-                    },
-                    update: {
-                    completedAt: dadoU.completedAt
-                    },
-                })
-            
-               return console.log(`[Worker Success] Registrado: User ${id_user} | Kata ${dadoU.id} | Language: ${lang}`);
+                            completedAt: completedDate,
+                        },
+                        update: {
+                            completedAt: completedDate,
+                        },
+                    });
+
+                    console.log(` [SUPABASE SUCESSO] Registrado: User ${id_user} | Kata ${kata_id} | Lang: ${lang}`);
+                }
             }
         }
-
-    }catch(error){
-        console.error('[Worker database error: ]', error)
+    } catch (error) {
+        console.error(' [WorkerUserCompleted Error]:', error);
+        throw error;
     }
-}, { connection })
+}, { connection });

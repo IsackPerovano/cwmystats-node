@@ -13,7 +13,7 @@ export const WorkerTag = new Worker('cwmystats', async (job:Job) => {
         let t = tag;
         let id_tag = randomUUID();
 
-        const tags = await prisma.tags.upsert({
+        await prisma.tags.upsert({
             where: {
                 tag_name: t,
             },
