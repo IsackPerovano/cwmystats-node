@@ -3,11 +3,11 @@ import { Processamento } from '../Service/UserService.js'
 
 export const geral = async (req: Request, res: Response) => {
       try{
-        const {username} = req.body;     
+        const {username} = req.body;
 
-        if(!username){
-            return res.json('Necessita preencher o campo');
-        } 
+        if(typeof username !== 'string' || !username.trim()){
+            return res.status(400).json({ erro: 'Necessita preencher o campo username' });
+        }
 
         const resultado = await Processamento(username);
 
@@ -18,7 +18,8 @@ export const geral = async (req: Request, res: Response) => {
         });
 
       }catch(error){
-        return res.status(500).json({erro: 'Erro ao processsar'});
+        console.error('[UseController] Falha ao enfileirar processamento:', error);
+        return res.status(500).json({erro: 'Erro ao iniciar processamento'});
       }
-      
+
     }

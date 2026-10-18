@@ -1,11 +1,11 @@
 import { Worker, Job } from "bullmq";
 import { prisma } from "../Config/prisma.js";
 import { randomUUID } from "node:crypto";
-import { connection } from "../Config/redis.js";
+import { connection, userCompletedQueue } from "../Config/redis.js";
 
 console.log(" [WorkerInit] WorkerUserCompleted rodando...");
 
-export const WorkerUserCompleted = new Worker('cwmystats', async (job: Job) => {
+export const WorkerUserCompleted = new Worker(userCompletedQueue.name, async (job: Job) => {
     console.log(` [WorkerUserCompleted] Job recebido ID: ${job.id}`);
 
     try {
@@ -13,11 +13,12 @@ export const WorkerUserCompleted = new Worker('cwmystats', async (job: Job) => {
             const { dadoU, id_user } = job.data;
 
             if (!dadoU || !id_user) {
-                console.log(' [WorkerUserCompleted] Erro: dadoU ou id_user estão vazios');
-                return;
+                throw new Error('dadoU ou id_user ausentes no job');
             }
 
-            if (!dadoU.data || !Array.isArray(dadoU.data)) return;
+            if (!Array.isArray(dadoU.data)) {
+                throw new Error('Resposta de desafios concluídos inválida: data não é uma lista');
+            }
 
             for (const item of dadoU.data) {
                 const kata_id = item.id;

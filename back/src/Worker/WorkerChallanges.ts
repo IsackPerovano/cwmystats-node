@@ -1,11 +1,11 @@
 import { Worker, Job } from "bullmq";
 import { prisma } from "../Config/prisma.js";
 import { randomUUID } from "node:crypto";
-import { myQueue, connection } from "../Config/redis.js";
+import { challengeQueue, connection, kataDetailsQueue, userCompletedQueue } from "../Config/redis.js";
 
 console.log(" [WorkerInit] WorkerChallanges rodando...");
 
-export const WorkerChallanges = new Worker('cwmystats', async (job: Job) => {
+export const WorkerChallanges = new Worker(challengeQueue.name, async (job: Job) => {
     console.log(` [WorkerChallanges] Job recebido ID: ${job.id}`);
 
     try {
@@ -39,11 +39,11 @@ export const WorkerChallanges = new Worker('cwmystats', async (job: Job) => {
                     }
                 });
 
-                await myQueue.add('Desafios', { kata_id: id_challange });
+                await kataDetailsQueue.add('Desafios', { kata_id: id_challange });
             }
 
             console.log(`[CASCATA] Repassando dadoU e id_user para o WorkerUserCompleted...`);
-            await myQueue.add('ProcessamentoDesafioUsuario', { dadoU, id_user });
+            await userCompletedQueue.add('ProcessamentoDesafioUsuario', { dadoU, id_user });
         }
     } catch (error) {
         console.error(' [WorkerChallanges Error]:', error);

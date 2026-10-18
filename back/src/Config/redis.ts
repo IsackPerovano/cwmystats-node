@@ -5,4 +5,11 @@ export const connection: RedisOptions = {
     port: 6379,
 };
 
-export const myQueue = new Queue('cwmystats', { connection });
+
+export const userQueue = new Queue('cwmystats-users', { connection });
+export const challengeQueue = new Queue('cwmystats-challenges', { connection });
+export const kataDetailsQueue = new Queue('cwmystats-kata-details', { connection });
+export const challengeUpdateQueue = new Queue('cwmystats-challenge-updates', { connection });
+export const tagQueue = new Queue('cwmystats-tags', { connection });
+export const challengeTagQueue = new Queue('cwmystats-challenge-tags', { connection });
+export const userCompletedQueue = new Queue('cwmystats-user-completed', { connection });

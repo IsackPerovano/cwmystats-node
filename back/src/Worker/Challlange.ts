@@ -1,9 +1,9 @@
 import { Worker, Job } from "bullmq";
-import { connection, myQueue } from "../Config/redis.js";
+import { challengeUpdateQueue, connection, kataDetailsQueue, tagQueue } from "../Config/redis.js";
 
 console.log(" [WorkerInit] Challlange (Fetch Detalhes) rodando...");
 
-export const Challlange = new Worker('cwmystats', async (job: Job) => {
+export const Challlange = new Worker(kataDetailsQueue.name, async (job: Job) => {
     console.log(` [Challlange] Job recebido ID: ${job.id}`);
 
     try {
@@ -26,9 +26,8 @@ export const Challlange = new Worker('cwmystats', async (job: Job) => {
             const dadoC = await response.json();
 
             console.log(` [CASCATA] Repassando dadoC e kata_id para o WorkerChallanges2...`);
-            await myQueue.add('ProcessamentoDesafioAtulizar', { kata_id, dadoC }); 
-            await myQueue.add('ProcessamentoTag', { dadoC });
-            await myQueue.add('ProcessamentoDesafioTags', { kata_id, dadoC });
+            await challengeUpdateQueue.add('ProcessamentoDesafioAtulizar', { kata_id, dadoC });
+            await tagQueue.add('ProcessamentoTag', { kata_id, dadoC });
         }
     } catch (error) {
         console.error(' [Challlange Error]:', error);

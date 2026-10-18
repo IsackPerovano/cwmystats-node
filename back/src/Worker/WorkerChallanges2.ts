@@ -1,10 +1,10 @@
 import { Worker, Job } from "bullmq";
 import { prisma } from "../Config/prisma.js";
-import { connection } from "../Config/redis.js";
+import { challengeUpdateQueue, connection } from "../Config/redis.js";
 
 console.log(" [WorkerInit] WorkerChallanges2 (Update) rodando...");
 
-export const WorkerChallanges2 = new Worker('cwmystats', async (job: Job) => {
+export const WorkerChallanges2 = new Worker(challengeUpdateQueue.name, async (job: Job) => {
     console.log(` [WorkerChallanges2] Job recebido ID: ${job.id}`);
 
     try {

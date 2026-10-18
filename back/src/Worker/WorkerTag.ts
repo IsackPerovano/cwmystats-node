@@ -1,28 +1,30 @@
 import { Worker, Job } from "bullmq";
-import { prisma } from "../Config/prisma.js"
+import { prisma } from "../Config/prisma.js";
 import { randomUUID } from "node:crypto";
-import { myQueue } from "../Config/redis.js";
-import { connection } from "../Config/redis.js";
+import { challengeTagQueue, connection, tagQueue } from "../Config/redis.js";
 
-export const WorkerTag = new Worker('cwmystats', async (job:Job) => {
-    const { dadoC } = job.data
+export const WorkerTag = new Worker(tagQueue.name, async (job: Job) => {
+    if (job.name !== 'ProcessamentoTag') {
+        throw new Error(`Job não suportado na fila de tags: ${job.name}`);
+    }
 
-    if(job.name === 'ProcessamentoTag'){    
+    const { kata_id, dadoC } = job.data;
+    if (typeof kata_id !== 'string' || !kata_id || !Array.isArray(dadoC?.tags)) {
+        throw new Error('Job de tags inválido: kata_id ou dadoC.tags ausente');
+    }
 
-    for(const {tags: tag} of dadoC){
-        let t = tag;
-        let id_tag = randomUUID();
+    for (const tagName of dadoC.tags) {
+        if (typeof tagName !== 'string' || !tagName.trim()) continue;
 
-        await prisma.tags.upsert({
-            where: {
-                tag_name: t,
-            },
-            create: {
-                id: id_tag,
-                tag_name: t,
-            },
+        const tag = await prisma.tags.upsert({
+            where: { tag_name: tagName.trim() },
+            create: { id: randomUUID(), tag_name: tagName.trim() },
             update: {},
-        })
+        });
 
-        await myQueue.add('ProcessamentoDesafioTags', {id_tag});
-}}}, { connection })
+        await challengeTagQueue.add('ProcessamentoDesafioTags', {
+            kata_id,
+            id_tag: tag.id,
+        });
+    }
+}, { connection });
