@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { Processamento } from '../Service/UserService.js'
-import { consulta } from "../Service/ConsultaUser.js";
+import { consulta, consultaDinamica } from '../Service/Consultas.js'
 
 export const geral = async (req: Request, res: Response) => {
       try{
@@ -10,15 +10,13 @@ export const geral = async (req: Request, res: Response) => {
             return res.status(400).json({ erro: 'Necessita preencher o campo username' });
         }
 
-
         const con = await consulta(username);
+        const conDin = await consultaDinamica(username); 
         const resultado = await Processamento(username);
 
-
         return res.status(202).json({
-          status: 'processing',
-          message: 'analise do perfil iniciada com sucesso',
-          username: username,
+            con,
+            conDin
         });
 
       }catch(error){

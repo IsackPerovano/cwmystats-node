@@ -32,14 +32,29 @@ const App = () => {
     console.log('Erro ao se comunicar como server', error);
     }
   }
-  return (
-      <div className="flex m-3">
-        <h3 className="m-3">insira seu Username</h3>
-        <input  className="border-2 w-[300px] p-1" type="text" value={dado} onChange={e => setDado(e.target.value)}
-        />
-        <input onClick={handClick} className="bg-blue-300 border-2 rounded-2xl ml-2" type="button" value="pesquisar" />
 
-        <h5 className='m-2 flex flex-col'>{dadoBack}</h5>
+
+
+
+  return (
+      <div className="bg-[#16171b] h-screen">
+  
+  
+        <div className='flex justify-center '>
+
+          <div className='pt-20'>
+            <input  className="border rounded-2xl border-[#96969E] w-[700px] h-[50px] pl-10 text-white" type="text" value={dado} onChange={e => setDado(e.target.value)}
+            />
+            <input onClick={handClick} className="bg-[#B1361E]  p-3 rounded-2xl text-white ml-5 font-bold text-[18px]" type="button" value="Search" />
+
+            <h5 className='m-2 flex flex-col'>{dadoBack}</h5>
+          </div>
+
+          <div>
+            
+          </div>
+
+        </div>
 
 
       </div>
@@ -47,4 +62,3 @@ const App = () => {
 }
 
 export default App 
-
