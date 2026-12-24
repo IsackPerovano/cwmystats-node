@@ -72,19 +72,19 @@ export const Cont_Dia = ({ data }: Props) => {
     new Date(day.periodo + 'T12:00:00').toLocaleDateString(locale, { weekday: 'short' }));
 
   return (
-    <div className="w-full rounded-lg border border-[#303136] bg-[#222327] p-4">
+    <div className="w-full rounded-lg border border-[#303136] bg-[#222327] p-4 sm:p-5">
 
-      <h2 className="mb-2 text-sm font-semibold text-white">
+      <h2 className="mb-2 text-base font-semibold text-white">
         {t('daily')}
       </h2>
 
-      <p className="mb-4 text-xs text-[#96969E]">
+      <p className="mb-4 text-[13px] text-[#B8B8BF]">
         {t('weeks')}
       </p>
 
       <div className="overflow-x-auto">
 
-        <div className="flex min-w-[280px] gap-2">
+        <div className="flex gap-2">
 
           {/* Dias da semana */}
           <div className="grid grid-rows-7 gap-1">
@@ -92,7 +92,7 @@ export const Cont_Dia = ({ data }: Props) => {
             {days.map((day, index) => (
               <div
                 key={index}
-                className="flex items-center text-[10px] text-[#96969E]"
+                className="flex items-center text-xs text-[#B8B8BF]"
               >
                 {day}
               </div>
@@ -101,7 +101,7 @@ export const Cont_Dia = ({ data }: Props) => {
           </div>
 
           {/* Calendário */}
-          <div className="grid flex-1 grid-cols-12 gap-1">
+          <div className="grid min-w-0 flex-1 grid-cols-12 gap-1">
 
             {weeks.map((week, index) => (
               <div
@@ -133,7 +133,7 @@ export const Cont_Dia = ({ data }: Props) => {
         {/* Legenda */}
         <div className="mt-3 flex items-center justify-end gap-1">
 
-          <span className="mr-1 text-[10px] text-[#96969E]">
+          <span className="mr-1 text-xs text-[#B8B8BF]">
             {t('less')}
           </span>
 
@@ -145,7 +145,7 @@ export const Cont_Dia = ({ data }: Props) => {
             />
           ))}
 
-          <span className="ml-1 text-[10px] text-[#96969E]">
+          <span className="ml-1 text-xs text-[#B8B8BF]">
             {t('more')}
           </span>
 

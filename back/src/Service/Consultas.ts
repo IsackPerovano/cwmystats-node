@@ -11,7 +11,11 @@ type Filtros = {
 
 export const consulta = (username: string) => prisma.$transaction(
     tx => estatisticas(username, tx),
-    { isolationLevel: 'RepeatableRead', timeout: 20000 },
+    { 
+        isolationLevel: 'RepeatableRead', 
+        maxWait: 5000,
+        timeout: 20000 
+    },
 );
 
 async function estatisticas(username: string, prisma: Prisma.TransactionClient) {

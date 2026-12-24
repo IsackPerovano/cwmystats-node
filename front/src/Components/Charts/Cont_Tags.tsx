@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useChart } from '../../i18n';
 import {
   Radar,
@@ -17,6 +18,8 @@ type Props = {
 };
 
 export const Cont_Tags = ({ data }: Props) => {
+  const [width, setWidth] = useState(0);
+  const maxChars = Math.max(4, Math.floor((width - Math.min(width, 320) * 0.62 - 24) / 16));
   const { t, count } = useChart();
 
   // Seleciona as 6 tags mais praticadas
@@ -25,25 +28,25 @@ export const Cont_Tags = ({ data }: Props) => {
     .slice(0, 6);
 
   return (
-    <div className="w-full rounded-lg border border-[#303136] bg-[#222327] p-4">
+    <div className="w-full rounded-lg border border-[#303136] bg-[#222327] p-4 sm:p-5">
 
-      <h2 className="mb-2 text-sm font-semibold text-white">
+      <h2 className="mb-2 text-base font-semibold text-white">
         {t('topics')}
       </h2>
 
-      <p className="mb-4 text-xs text-[#96969E]">
+      <p className="mb-4 text-[13px] text-[#B8B8BF]">
         {t('byTag')}
       </p>
 
-      <div className="h-[250px] w-full">
+      <div className="h-[280px] sm:h-[320px] w-full">
 
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height="100%" onResize={setWidth}>
 
           <RadarChart
             data={chartData}
             cx="50%"
             cy="50%"
-            outerRadius="65%"
+            outerRadius="62%"
           >
 
             <PolarGrid
@@ -52,9 +55,10 @@ export const Cont_Tags = ({ data }: Props) => {
 
             <PolarAngleAxis
               dataKey="tag_name"
+              tickFormatter={(name: string) => name.length > maxChars ? name.slice(0, maxChars - 1) + '…' : name}
               tick={{
                 fill: '#D1D1D6',
-                fontSize: 11,
+                fontSize: 12,
               }}
             />
 
@@ -99,7 +103,7 @@ export const Cont_Tags = ({ data }: Props) => {
         {chartData.map((item) => (
           <span
             key={item.tag_name}
-            className="text-xs text-[#96969E]"
+            className="text-[13px] text-[#B8B8BF]"
           >
             {item.tag_name}: {count(item.count)}
           </span>

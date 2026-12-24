@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import './App.css'
+import { Downloads } from './Components/Downloads'
 import { Cont_Tempo } from './Components/Charts/Cont_Tempo'
 import { Cont_Linguagem } from './Components/Charts/Cont_Linguagem'
 import { Cont_Rank } from './Components/Charts/Cont_Rank';
@@ -26,6 +27,7 @@ type Consulta = {
 
 const App = () => {
   const { t, i18n } = useTranslation()
+  const panels = useRef<HTMLDivElement>(null)
   const [dado, setDado] = useState('')
   const [username, setUsername] = useState('')
   const [dadoBack, setDadoBack] = useState<Consulta | null>(null)
@@ -57,8 +59,8 @@ const App = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#16171b] px-4 pt-5">
-      <div className="mx-auto p-4 max-w-[805px] border-b-2 border-[#B1361E]">
+    <div className="min-h-screen bg-[#16171b] px-2 pt-5 sm:px-4">
+      <div className="mx-auto px-1 py-4 sm:px-4 max-w-6xl border-b-2 border-[#B1361E]">
         <header className="mb-4 flex flex-wrap items-center justify-end gap-3">
           <a
             href="https://github.com/IsackPerovano"
@@ -85,13 +87,13 @@ const App = () => {
         <img
           src="/cwmystats-logo.png"
           alt="CWMyStats"
-          className="mx-auto mb-6 h-auto w-48"
+          className="mx-auto mb-6 h-8 w-auto"
         />
-        <div className="flex items-center gap-3 sm:gap-5">
-          <div className="relative min-w-0 flex-1">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+          <div className="relative min-w-0 sm:flex-1">
             <svg
               aria-hidden="true"
-              className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-[#96969E]"
+              className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-[#B8B8BF]"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -102,7 +104,7 @@ const App = () => {
               <path d="m16 16 5 5" />
             </svg>
             <input
-              className="h-12.5 w-full rounded-2xl border border-[#96969E] pl-10 pr-3 text-white"
+              className="h-12.5 w-full rounded-2xl border border-[#B8B8BF] pl-10 pr-3 placeholder:text-[#B8B8BF] text-white"
               placeholder={t('username')}
               aria-label={t('username')}
               type="text"
@@ -121,19 +123,22 @@ const App = () => {
 
         {status && <p role="status" className="mt-4 text-center text-white">{t(status)}</p>}
         {dadoBack && (
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-            <Cont_Tempo data={dadoBack.Cont_Tempo} />
-            <Cont_Linguagem data={dadoBack.Cont_Linguagem.map(({ language, _count }) => ({
-              language, count: _count._all,
-            }))} />
-            <Cont_Rank data={dadoBack.Cont_Rank} />
-            <Cont_Dia data={dadoBack.Cont_Dia} />
-            <Cont_Ling_Tempo data={dadoBack.Cont_Ling_Tempo} />
-            <Ling_Rank data={dadoBack.Ling_Rank} />
-            <Cont_Tags data={dadoBack.Cont_Tags} />
-            <Cont_Tags_Tempo data={dadoBack.Cont_Tags_Tempo} />
-            <div className="md:col-span-2">
-              <Tag_Ling_Rank data={dadoBack.Tag_Ling_Rank} />
+          <div className="mt-6 space-y-5 lg:space-y-6 [overflow-wrap:anywhere]">
+            <Downloads panels={panels} username={username} />
+            <div ref={panels} className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
+              <Cont_Tempo data={dadoBack.Cont_Tempo} />
+              <Cont_Linguagem data={dadoBack.Cont_Linguagem.map(({ language, _count }) => ({
+                language, count: _count._all,
+              }))} />
+              <Cont_Rank data={dadoBack.Cont_Rank} />
+              <Cont_Dia data={dadoBack.Cont_Dia} />
+              <Cont_Ling_Tempo data={dadoBack.Cont_Ling_Tempo} />
+              <Ling_Rank data={dadoBack.Ling_Rank} />
+              <Cont_Tags data={dadoBack.Cont_Tags} />
+              <Cont_Tags_Tempo data={dadoBack.Cont_Tags_Tempo} />
+              <div className="lg:col-span-2">
+                <Tag_Ling_Rank data={dadoBack.Tag_Ling_Rank} />
+              </div>
             </div>
             <ConsultaDinamica username={username} opcoes={dadoBack} />
           </div>

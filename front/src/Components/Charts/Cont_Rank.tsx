@@ -30,20 +30,20 @@ export const Cont_Rank = ({ data }: Props) => {
         }));
 
   return (
-    <div className="w-full rounded-lg border border-[#303136] bg-[#222327] p-4">
+    <div className="w-full rounded-lg border border-[#303136] bg-[#222327] p-4 sm:p-5">
 
-      <h2 className="mb-2 text-sm font-semibold text-white">
+      <h2 className="mb-2 text-base font-semibold text-white">
         {t('difficulty')}
       </h2>
 
-      <span className="text-xs text-[#96969E]">
+      <span className="text-[13px] text-[#B8B8BF]">
         {t('byRank')}
       </span>
 
       <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row">
 
         {/* Gráfico */}
-        <div className="relative h-[220px] w-full sm:w-3/5">
+        <div className="relative h-[260px] sm:h-[300px] w-full sm:w-3/5">
 
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
@@ -78,11 +78,11 @@ export const Cont_Rank = ({ data }: Props) => {
           {/* Total central */}
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
 
-            <span className="text-2xl font-bold text-white">
+            <span className="text-[28px] leading-tight font-bold text-white">
               {count(total)}
             </span>
 
-            <span className="text-xs text-[#96969E]">
+            <span className="text-[13px] text-[#B8B8BF]">
               {t('katas')}
             </span>
 
@@ -96,7 +96,7 @@ export const Cont_Rank = ({ data }: Props) => {
             .map((rank) => (
               <div
                 key={rank}
-                className="flex items-center gap-2 text-xs"
+                className="flex items-center gap-2 text-[13px]"
               >
                 <span
                   className="h-3 w-3 rounded-sm"

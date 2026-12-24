@@ -49,15 +49,15 @@ export function ConsultaDinamica({ username, opcoes }: { username: string, opcoe
   }
 
   return (
-    <section className="md:col-span-2 rounded-lg border border-[#303136] bg-[#222327] p-4 text-white">
-      <h2 className="mb-2 text-sm font-semibold">{t('analysis')}</h2>
-      <p className="mb-5 text-xs text-[#96969E]">{t('overview')}</p>
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 md:grid-cols-4">
+    <section className="rounded-lg border border-[#303136] bg-[#222327] p-4 sm:p-5 text-white">
+      <h2 className="mb-2 text-base font-semibold">{t('analysis')}</h2>
+      <p className="mb-5 text-[13px] text-[#B8B8BF]">{t('overview')}</p>
+      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {(Object.keys(campos) as (keyof Filtros)[]).map(campo => (
-          <label key={campo} className="min-w-0 text-xs text-[#D1D1D6]">
+          <label key={campo} className="min-w-0 text-[13px] text-[#D1D1D6]">
             {t(campo)}
             <select
-              className="mt-1 block w-full rounded-lg border border-[#34353A] bg-[#16171B] p-2 text-white"
+              className="mt-1 block w-full min-h-11 rounded-lg text-base sm:text-sm border border-[#34353A] bg-[#16171B] p-2 text-white"
               value={filtros[campo] ?? ''}
               onChange={event => {
                 setResultado('loading')

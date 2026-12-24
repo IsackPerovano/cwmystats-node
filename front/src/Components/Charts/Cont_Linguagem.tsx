@@ -28,16 +28,16 @@ export const Cont_Linguagem = ({ data }: Props) => {
 }));
 
   return (
-    <div className="w-full rounded-lg border border-[#303136] bg-[#222327] p-4">
+    <div className="w-full rounded-lg border border-[#303136] bg-[#222327] p-4 sm:p-5">
 
-      <h2 className="mb-4 text-sm font-semibold text-white">
+      <h2 className="mb-4 text-base font-semibold text-white">
         {t('languages')}
       </h2>
 
       <div className="flex flex-col items-center gap-4 sm:flex-row">
 
         {/* Gráfico */}
-        <div className="relative h-[220px] w-full sm:w-1/2">
+        <div className="relative h-[260px] sm:h-[300px] w-full sm:w-1/2">
 
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
@@ -66,11 +66,11 @@ export const Cont_Linguagem = ({ data }: Props) => {
 
           {/* Total central */}
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-2xl font-bold text-white">
+            <span className="text-[28px] leading-tight font-bold text-white">
               {count(total)}
             </span>
 
-            <span className="text-xs text-[#96969E]">
+            <span className="text-[13px] text-[#B8B8BF]">
               {t('katas')}
             </span>
           </div>
@@ -83,7 +83,7 @@ export const Cont_Linguagem = ({ data }: Props) => {
           {data.map((item) => (
             <div
               key={item.language}
-              className="flex items-center justify-between gap-3 text-xs"
+              className="flex items-center justify-between gap-3 text-[13px]"
             >
               <div className="flex items-center gap-2">
 
