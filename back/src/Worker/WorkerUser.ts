@@ -9,7 +9,8 @@ export async function importar(username: string) {
     // A mesma linha serializa o início da importação e a limpeza pelo Cron.
     const id = await prisma.$transaction(async tx => {
         const [user] = await tx.$queryRaw<{ id_user: string }[]>`
-            INSERT INTO "User" (nome_user, import_id) VALUES (${username}, ${token}::uuid)
+            INSERT INTO "User" (nome_user, import_id, expires_at)
+            VALUES (${username}, ${token}::uuid, NULL)
             ON CONFLICT (nome_user) DO UPDATE SET expires_at = NULL, import_id = excluded.import_id
             WHERE "User".expires_at IS NULL OR "User".expires_at <= now()
             RETURNING id_user

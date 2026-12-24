@@ -3,26 +3,41 @@ import { Processamento } from '../Service/UserService.js'
 import { consulta, consultaDinamica } from '../Service/Consultas.js'
 
 export const geral = async (req: Request, res: Response) => {
-      try{
+    try {
         const username = req.body?.username;
 
-        if(typeof username !== 'string' || !username.trim() || username.length > 100){
-            return res.status(400).json({ erro: 'Necessita preencher o campo username' });
+        if (
+            typeof username !== 'string' ||
+            !username.trim() ||
+            username.length > 100
+        ) {
+            return res.status(400).json({
+                erro: 'Necessita preencher o campo username'
+            });
         }
 
         const con = await consulta(username.trim());
-        if (!con) await Processamento(username.trim());
 
-        return res.status(202).json({
-            con,
+        if (!con) {
+            await Processamento(username.trim());
+
+            return res.status(202).json({
+                con: null
+            });
+        }
+
+        return res.status(200).json({
+            con
         });
 
-      }catch(error){
+    } catch (error) {
         console.error('[UseController] Falha na pesquisa:', error);
-        return res.status(500).json({erro: 'Erro ao iniciar processamento'});
-      }
 
+        return res.status(500).json({
+            erro: 'Erro ao iniciar processamento'
+        });
     }
+};
 
 export const dinamica = async (req: Request, res: Response) => {
     const { username, filtros = {} } = req.body ?? {};
