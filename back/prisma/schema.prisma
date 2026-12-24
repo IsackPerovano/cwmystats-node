@@ -12,6 +12,7 @@ model Challanges {
   id_challange    String            @unique
   name_kata       String?
   category        String?
+  details_ready   Boolean           @default(false)
   rank            Int?              @db.SmallInt
   Challanges_Tags Challanges_Tags[]
   User_Completed  User_Completed[]
@@ -24,6 +25,9 @@ model Challanges_Tags {
   challange_id String?
   Challanges   Challanges? @relation(fields: [challange_id], references: [id_challange], onDelete: NoAction, onUpdate: NoAction)
   Tags         Tags        @relation(fields: [tags_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([challange_id, tags_id])
+  @@index([tags_id])
 }
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
@@ -35,19 +39,26 @@ model Tags {
 
 model User {
   id_user        String           @id(map: "user_pkey") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nome_user      String?          @unique // <--- Adicione o @unique aqui!
+  nome_user      String?          @unique
+  expires_at     DateTime?        @db.Timestamptz(6)
+  import_id      String?          @db.Uuid
   User_Completed User_Completed[]
+
+  @@index([expires_at])
 }
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model User_Completed {
   id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   challange_id String
-  user_id      String     @db.Uuid     // <--- Removido o '?'
-  language     String     @db.VarChar  // <--- Removido o '?'
+  user_id      String     @db.Uuid // <--- Removido o '?'
+  language     String     @db.VarChar // <--- Removido o '?'
   completedAt  DateTime?  @db.Timestamptz(6)
   Challanges   Challanges @relation(fields: [challange_id], references: [id_challange], onDelete: NoAction, onUpdate: NoAction)
-  User         User       @relation(fields: [user_id], references: [id_user], onDelete: NoAction, onUpdate: NoAction)
+  User         User       @relation(fields: [user_id], references: [id_user], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([user_id, challange_id, language], map: "user_id_challange_id_language_unique")
+  @@index([challange_id])
+  @@index([user_id, completedAt])
+  @@index([user_id, language])
 }

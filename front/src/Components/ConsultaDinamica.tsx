@@ -21,7 +21,7 @@ export function ConsultaDinamica({ username, opcoes }: { username: string, opcoe
     const { signal } = controller
     async function consultar() {
       try {
-        const response = await fetch('http://localhost:3000/pesquisar/dinamica', {
+        const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/pesquisar/dinamica`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           signal,

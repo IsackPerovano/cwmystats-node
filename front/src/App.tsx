@@ -37,7 +37,7 @@ const App = () => {
     setDadoBack(null)
     setStatus('loading')
     try {
-      const req = await fetch('http://localhost:3000/pesquisar', {
+      const req = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/pesquisar`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: nome }),

@@ -1,52 +1,28 @@
-import { Worker, Job } from "bullmq";
-import { prisma } from "../Config/prisma.js";
-import { randomUUID } from "node:crypto";
-import { challengeQueue, connection, kataDetailsQueue, userCompletedQueue } from "../Config/redis.js";
+import { prisma } from '../Config/prisma.js';
+import { challengeQueue, etapa, kataDetailsQueue, userCompletedQueue, worker } from '../Config/redis.js';
+import { pagina } from '../Service/Codewars.js';
 
-console.log(" [WorkerInit] WorkerChallanges rodando...");
-
-export const WorkerChallanges = new Worker(challengeQueue.name, async (job: Job) => {
-    console.log(` [WorkerChallanges] Job recebido ID: ${job.id}`);
-
-    try {
-        if (job.name === 'ProcessamentoDesafio') {
-            const { username, id_user } = job.data;
-
-            if (!username || !id_user) {
-                console.log('[WorkerChallanges] Erro: username ou id_user ausentes');
-                return;
-            }
-
-            const URL_USER = `https://www.codewars.com/api/v1/users/${username}/code-challenges/completed`;
-            const response = await fetch(URL_USER);
-            const dadoU = await response.json();
-
-            if (!dadoU.data || !Array.isArray(dadoU.data)) {
-                console.log(' [WorkerChallanges] Nenhum desafio retornado da API.');
-                return;
-            }
-
-            for (const { id: id_challange, name: name_kata } of dadoU.data) {
-                await prisma.challanges.upsert({
-                    where: { id_challange },
-                    create: {
-                        id: randomUUID(),
-                        id_challange,
-                        name_kata,
-                    },
-                    update: {
-                        name_kata,
-                    }
-                });
-
-                await kataDetailsQueue.add('Desafios', { kata_id: id_challange });
-            }
-
-            console.log(`[CASCATA] Repassando dadoU e id_user para o WorkerUserCompleted...`);
-            await userCompletedQueue.add('ProcessamentoDesafioUsuario', { dadoU, id_user });
+export const WorkerChallanges = worker(challengeQueue, async job => {
+    const { username, id_user, token, page } = job.data;
+    const { data, totalItems, totalPages } = await pagina(username, page);
+    const ready = await prisma.challanges.findMany({
+        where: { id_challange: { in: data.map(k => k.id) }, details_ready: true },
+        select: { id_challange: true },
+    });
+    const known = new Set(ready.map(k => k.id_challange));
+    const missing = data.filter(k => !known.has(k.id));
+    if (missing.length) {
+        await prisma.challanges.createMany({
+            data: missing.map(k => ({ id_challange: k.id, name_kata: k.name })),
+            skipDuplicates: true,
+        });
+        for (let i = 0; i < missing.length; i += 20) {
+            await etapa(kataDetailsQueue, 'Desafios', {
+                ids: missing.slice(i, i + 20).map(k => k.id),
+            });
         }
-    } catch (error) {
-        console.error(' [WorkerChallanges Error]:', error);
-        throw error;
     }
-}, { connection });
+    const rows = data.length ? await etapa(userCompletedQueue, 'ProcessamentoDesafioUsuario',
+        { id_user, token, data }) : 0;
+    return { totalItems, totalPages, rows };
+});
