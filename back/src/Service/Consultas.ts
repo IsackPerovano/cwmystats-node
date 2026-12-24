@@ -17,7 +17,7 @@ export const consulta = async (username: string) => {
     });
 
     if (!usuario) {
-        throw new Error("Usuário não encontrado");
+        return null;
     }
 
     // Combinações Unidimensionais (Simples)
@@ -43,7 +43,7 @@ export const consulta = async (username: string) => {
     });
 
     // Contagem + rank
-    const cont_Rank = await prisma.$queryRaw`
+    const Cont_Rank = await prisma.$queryRaw`
         select 
             c.rank,
             count(*)::int as count
@@ -150,7 +150,7 @@ export const consulta = async (username: string) => {
     return {
         Cont_Tempo,
         Cont_Linguagem,
-        cont_Rank,
+        Cont_Rank,
         Cont_Dia,
         Cont_Ling_Tempo,
         Ling_Rank,
@@ -161,77 +161,51 @@ export const consulta = async (username: string) => {
 
 }
 
-    export const consultaDinamica = async (
-        username: string,
-        filtros: Filtros = {}
-    )   => {
-
-    const usuario = await prisma.user.findFirst({
-        where: { nome_user: username },
-        select: { id_user: true }
-    });
-
-    if (!usuario) {
-        throw new Error("Usuário não encontrado");
-    }
-
-    // Condições opcionais
-
-    const condPeriodo = filtros.periodo
-        ? Prisma.sql`AND to_char(date_trunc('month', uc."completedAt"), 'MON-YYYY') = ${filtros.periodo}`
+export const consultaDinamica = async (username: string, filtros: Filtros = {}) => {
+    const { periodo, language, rank, tag } = filtros;
+    const condPeriodo = periodo
+        ? Prisma.sql`AND to_char(uc."completedAt", 'MON-YYYY') = ${periodo}`
         : Prisma.empty;
+    const condLinguagem = language ? Prisma.sql`AND uc.language = ${language}` : Prisma.empty;
+    const condRank = rank !== undefined ? Prisma.sql`AND c.rank = ${rank}` : Prisma.empty;
+    const condTag = tag ? Prisma.sql`AND t.tag_name = ${tag}` : Prisma.empty;
 
-    const condLinguagem = filtros.language
-        ? Prisma.sql`AND uc.language = ${filtros.language}`
-        : Prisma.empty;
-
-    const condRank = filtros.rank !== undefined
-        ? Prisma.sql`AND c.rank = ${filtros.rank}`
-        : Prisma.empty;
-
-    const condTag = filtros.tag
-        ? Prisma.sql`AND t.tag_name = ${filtros.tag}`
-        : Prisma.empty;
-
-    // Contagem + tempo + linguagem + rank + tag
-
-    const Tempo_Ling_Rank_Tag = await prisma.$queryRaw`
-        select
-            to_char(date_trunc('month', uc."completedAt"), 'MON-YYYY') as periodo,
-            uc.language,
-            t.tag_name,
-            c.rank,
-            count(*)::int as count
-
-        from "User_Completed" uc
-
-        inner join "Challanges" c
-            on uc.challange_id = c.id_challange
-
-        inner join "Challanges_Tags" ct
-            on c.id_challange = ct.challange_id
-
-        inner join "Tags" t
-            on ct.tags_id = t.id
-
-        where uc.user_id = ${usuario.id_user}
-            ${condPeriodo}
-            ${condLinguagem}
-            ${condRank}
-            ${condTag}
-
-        group by
-            date_trunc('month', uc."completedAt"),
-            uc.language,
-            c.rank,
-            t.tag_name
-
-        order by
-            date_trunc('month', uc."completedAt") asc,
-            uc.language asc,
-            c.rank asc,
-            t.tag_name asc
+    // Cada kata pode ter várias linguagens e tags. Selecione antes de agregar.
+    const [resultado] = await prisma.$queryRaw<unknown[]>`
+        WITH filtrados AS (
+            SELECT uc.challange_id, c.rank, min(uc."completedAt") AS data
+            FROM "User_Completed" uc
+            JOIN "User" u ON u.id_user = uc.user_id
+            JOIN "Challanges" c ON c.id_challange = uc.challange_id
+            WHERE u.nome_user = ${username}
+                ${condPeriodo} ${condLinguagem} ${condRank}
+                ${tag ? Prisma.sql`AND EXISTS (
+                    SELECT 1 FROM "Challanges_Tags" ct
+                    JOIN "Tags" t ON t.id = ct.tags_id
+                    WHERE ct.challange_id = uc.challange_id ${condTag}
+                )` : Prisma.empty}
+            GROUP BY uc.challange_id, c.rank
+        ), meses AS (
+            SELECT date_trunc('month', data) AS mes, count(*) AS count
+            FROM filtrados GROUP BY 1
+        ), ranks AS (
+            SELECT rank, count(*) AS count FROM filtrados
+            WHERE rank BETWEEN 1 AND 8 GROUP BY rank
+        ), tags AS (
+            SELECT t.tag_name, count(DISTINCT f.challange_id) AS count
+            FROM filtrados f
+            JOIN "Challanges_Tags" ct ON ct.challange_id = f.challange_id
+            JOIN "Tags" t ON t.id = ct.tags_id
+            WHERE true ${condTag}
+            GROUP BY t.tag_name ORDER BY count DESC, t.tag_name LIMIT 6
+        )
+        SELECT count(*)::int AS total,
+            avg(rank) FILTER (WHERE rank BETWEEN 1 AND 8)::float8 AS "averageRank",
+            COALESCE((SELECT json_agg(json_build_object('periodo', to_char(mes, 'MON-YYYY'),
+                'count', count) ORDER BY mes) FROM meses), '[]') AS "Cont_Tempo",
+            COALESCE((SELECT json_agg(ranks) FROM ranks), '[]') AS "Cont_Rank",
+            COALESCE((SELECT json_agg(tags ORDER BY count DESC, tag_name) FROM tags), '[]') AS "Cont_Tags"
+        FROM filtrados
     `;
-
-    return Tempo_Ling_Rank_Tag;
-}
+    return resultado;
+};

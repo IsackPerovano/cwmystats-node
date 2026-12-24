@@ -4,19 +4,17 @@ import { consulta, consultaDinamica } from '../Service/Consultas.js'
 
 export const geral = async (req: Request, res: Response) => {
       try{
-        const {username} = req.body;
+        const username = req.body?.username;
 
         if(typeof username !== 'string' || !username.trim()){
             return res.status(400).json({ erro: 'Necessita preencher o campo username' });
         }
 
-        const con = await consulta(username);
-        const conDin = await consultaDinamica(username); 
-        const resultado = await Processamento(username);
+        const con = await consulta(username.trim());
+        await Processamento(username);
 
         return res.status(202).json({
             con,
-            conDin
         });
 
       }catch(error){
@@ -25,3 +23,22 @@ export const geral = async (req: Request, res: Response) => {
       }
 
     }
+
+export const dinamica = async (req: Request, res: Response) => {
+    const { username, filtros = {} } = req.body ?? {};
+    if (typeof username !== 'string' || !username.trim() ||
+        !filtros || typeof filtros !== 'object' || Array.isArray(filtros) ||
+        ['language', 'tag', 'periodo'].some(key =>
+            filtros[key] !== undefined && typeof filtros[key] !== 'string') ||
+        (filtros.periodo && !/^(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)-\d{4}$/.test(filtros.periodo)) ||
+        (filtros.rank !== undefined && (!Number.isInteger(filtros.rank) || filtros.rank < 1 || filtros.rank > 8))) {
+        return res.status(400).json({ erro: 'Parâmetros inválidos' });
+    }
+    try {
+        const conDin = await consultaDinamica(username.trim(), filtros);
+        return res.json({ conDin });
+    } catch (error) {
+        console.error('[UseController] Falha na consulta dinâmica:', error);
+        return res.status(500).json({ erro: 'Erro na consulta dinâmica' });
+    }
+};
