@@ -1,8 +1,9 @@
-import { userQueue } from "../Config/redis.js";
-export { geral } from "../Controller/UseController.js";
+import { userQueue } from '../Config/redis.js';
 
 export const Processamento = async (username: string) => {
-    await userQueue.add('ProcessamentoUsuario', { username: username.trim() })
-
-    return { status: 'queued', message: 'Processamento iniciado!' };
-}
+    await userQueue.add('ProcessamentoUsuario', { username }, {
+        jobId: 'user-' + Buffer.from(username).toString('base64url'),
+        removeOnComplete: true,
+        removeOnFail: true,
+    });
+};

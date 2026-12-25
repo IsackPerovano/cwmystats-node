@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useChart } from '../../i18n';
 import {
   BarChart,
@@ -23,6 +24,7 @@ export type Analise = {
 };
 
 export const Tempo_Tag_Ling_Rank = ({ data }: { data: Analise }) => {
+  const [chartWidth, setChartWidth] = useState(0);
   const { t, count, decimal, period } = useChart();
   const { total, averageRank, Cont_Tempo: contTempo, Cont_Rank: contRank, Cont_Tags: tagData } = data;
 
@@ -60,24 +62,24 @@ export const Tempo_Tag_Ling_Rank = ({ data }: { data: Analise }) => {
     <div className="w-full">
 
       {/* Indicadores gerais */}
-      <div className="mb-6 flex items-center gap-10">
+      <div className="mb-6 flex flex-wrap items-center gap-4 sm:gap-10">
 
         <div>
-          <p className="mb-1 text-xs text-[#96969E]">
+          <p className="mb-1 text-[13px] text-[#B8B8BF]">
             {t('completed')}
           </p>
 
-          <span className="text-2xl font-bold text-white">
+          <span className="text-[28px] leading-tight font-bold text-white">
             {count(total)}
           </span>
         </div>
 
         <div>
-          <p className="mb-1 text-xs text-[#96969E]">
+          <p className="mb-1 text-[13px] text-[#B8B8BF]">
             {t('average')}
           </p>
 
-          <span className="text-2xl font-bold text-white">
+          <span className="text-[28px] leading-tight font-bold text-white">
             {averageRank !== null
               ? decimal(averageRank)
               : '—'}
@@ -91,20 +93,20 @@ export const Tempo_Tag_Ling_Rank = ({ data }: { data: Analise }) => {
         {/* Evolução mensal */}
         <div className="min-w-0">
 
-          <h3 className="mb-4 text-sm font-semibold text-white">
+          <h3 className="mb-4 text-base font-semibold text-white">
             {t('monthly')}
           </h3>
 
-          <div className="h-[250px] w-full">
+          <div className="h-[280px] sm:h-[320px] w-full">
 
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height="100%" onResize={setChartWidth}>
 
               <BarChart
                 data={contTempo}
                 margin={{
                   top: 20,
-                  right: 10,
-                  left: -15,
+                  right: 16,
+                  left: -4,
                   bottom: 5,
                 }}
               >
@@ -115,17 +117,18 @@ export const Tempo_Tag_Ling_Rank = ({ data }: { data: Analise }) => {
                 />
 
                 <XAxis
+                  minTickGap={14}
                   dataKey="periodo" tickFormatter={period}
-                  tick={{ fontSize: 11 }}
-                  stroke="#96969E"
+                  tick={{ fontSize: 12 }}
+                  stroke="#B8B8BF"
                   tickLine={false}
                   axisLine={false}
                 />
 
                 <YAxis tickFormatter={count}
                   allowDecimals={false}
-                  tick={{ fontSize: 11 }}
-                  stroke="#96969E"
+                  tick={{ fontSize: 12 }}
+                  stroke="#B8B8BF"
                   tickLine={false}
                   axisLine={false}
                 />
@@ -148,12 +151,14 @@ export const Tempo_Tag_Ling_Rank = ({ data }: { data: Analise }) => {
                   maxBarSize={45}
                   radius={[2, 2, 0, 0]}
                 >
-                  <LabelList formatter={count}
-                    dataKey="count"
-                    position="top"
-                    fill="#D1D1D6"
-                    fontSize={11}
-                  />
+                  {contTempo.length * 36 <= chartWidth - 72 && (
+                    <LabelList formatter={count}
+                      dataKey="count"
+                      position="top"
+                      fill="#D1D1D6"
+                      fontSize={12}
+                    />
+                  )}
                 </Bar>
 
               </BarChart>
@@ -167,13 +172,13 @@ export const Tempo_Tag_Ling_Rank = ({ data }: { data: Analise }) => {
         {/* Distribuição de dificuldade */}
         <div className="min-w-0">
 
-          <h3 className="mb-4 text-sm font-semibold text-white">
+          <h3 className="mb-4 text-base font-semibold text-white">
             {t('difficulty')}
           </h3>
 
           <div className="flex flex-col items-center gap-3 sm:flex-row">
 
-            <div className="relative h-[250px] w-full sm:w-1/2">
+            <div className="relative h-[280px] sm:h-[320px] w-full sm:w-1/2">
 
               <ResponsiveContainer width="100%" height="100%">
 
@@ -205,11 +210,11 @@ export const Tempo_Tag_Ling_Rank = ({ data }: { data: Analise }) => {
 
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
 
-                <span className="text-2xl font-bold text-white">
+                <span className="text-[28px] leading-tight font-bold text-white">
                   {count(rankTotal)}
                 </span>
 
-                <span className="text-xs text-[#96969E]">
+                <span className="text-[13px] text-[#B8B8BF]">
                   {t('katas')}
                 </span>
 
@@ -223,7 +228,7 @@ export const Tempo_Tag_Ling_Rank = ({ data }: { data: Analise }) => {
               {rankData.map((item) => (
                 <div
                   key={item.rank}
-                  className="flex items-center justify-between gap-2 text-xs"
+                  className="flex items-center justify-between gap-2 text-[13px]"
                 >
 
                   <div className="flex items-center gap-2">
@@ -239,7 +244,7 @@ export const Tempo_Tag_Ling_Rank = ({ data }: { data: Analise }) => {
 
                   </div>
 
-                  <span className="whitespace-nowrap text-[#96969E]">
+                  <span className="whitespace-nowrap text-[#B8B8BF]">
                     {count(item.count)} · {
                       rankTotal > 0
                         ? Math.round(
@@ -263,12 +268,12 @@ export const Tempo_Tag_Ling_Rank = ({ data }: { data: Analise }) => {
       {/* Tags praticadas */}
       <div className="mt-8">
 
-        <h3 className="mb-5 text-sm font-semibold text-white">
+        <h3 className="mb-5 text-base font-semibold text-white">
           {t('practiced')}
         </h3>
 
         <div className="max-w-md space-y-4">
-          {!tagData.length && <span className="text-xs text-[#96969E]">{t('noData')}</span>}
+          {!tagData.length && <span className="text-[13px] text-[#B8B8BF]">{t('noData')}</span>}
 
           {tagData.map((item) => (
 
@@ -277,7 +282,7 @@ export const Tempo_Tag_Ling_Rank = ({ data }: { data: Analise }) => {
               className="flex items-center gap-3"
             >
 
-              <span className="w-24 shrink-0 text-xs text-[#D1D1D6]">
+              <span className="w-24 shrink-0 text-[13px] text-[#D1D1D6]">
                 {item.tag_name}
               </span>
 
@@ -292,7 +297,7 @@ export const Tempo_Tag_Ling_Rank = ({ data }: { data: Analise }) => {
 
               </div>
 
-              <span className="w-8 text-right text-xs text-[#D1D1D6]">
+              <span className="w-8 text-right text-[13px] text-[#D1D1D6]">
                 {count(item.count)}
               </span>
 

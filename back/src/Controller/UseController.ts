@@ -3,30 +3,45 @@ import { Processamento } from '../Service/UserService.js'
 import { consulta, consultaDinamica } from '../Service/Consultas.js'
 
 export const geral = async (req: Request, res: Response) => {
-      try{
+    try {
         const username = req.body?.username;
 
-        if(typeof username !== 'string' || !username.trim()){
-            return res.status(400).json({ erro: 'Necessita preencher o campo username' });
+        if (
+            typeof username !== 'string' ||
+            !username.trim() ||
+            username.length > 100
+        ) {
+            return res.status(400).json({
+                erro: 'Necessita preencher o campo username'
+            });
         }
 
         const con = await consulta(username.trim());
-        await Processamento(username);
 
-        return res.status(202).json({
-            con,
+        if (!con) {
+            await Processamento(username.trim());
+
+            return res.status(202).json({
+                con: null
+            });
+        }
+
+        return res.status(200).json({
+            con
         });
 
-      }catch(error){
-        console.error('[UseController] Falha ao enfileirar processamento:', error);
-        return res.status(500).json({erro: 'Erro ao iniciar processamento'});
-      }
+    } catch (error) {
+        console.error('[UseController] Falha na pesquisa:', error);
 
+        return res.status(500).json({
+            erro: 'Erro ao iniciar processamento'
+        });
     }
+};
 
 export const dinamica = async (req: Request, res: Response) => {
     const { username, filtros = {} } = req.body ?? {};
-    if (typeof username !== 'string' || !username.trim() ||
+    if (typeof username !== 'string' || !username.trim() || username.length > 100 ||
         !filtros || typeof filtros !== 'object' || Array.isArray(filtros) ||
         ['language', 'tag', 'periodo'].some(key =>
             filtros[key] !== undefined && typeof filtros[key] !== 'string') ||

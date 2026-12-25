@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useChart } from '../../i18n';
 import {
   Bar,
@@ -22,6 +23,7 @@ type Props = {
 };
 
 export const Cont_Ling_Tempo = ({ data }: Props) => {
+  const [chartWidth, setChartWidth] = useState(0);
   const { t, count, period } = useChart();
 
   // Identifica todas as linguagens utilizadas
@@ -59,27 +61,27 @@ export const Cont_Ling_Tempo = ({ data }: Props) => {
   });
 
   return (
-    <div className="w-full rounded-lg border border-[#303136] bg-[#222327] p-4">
+    <div className="w-full rounded-lg border border-[#303136] bg-[#222327] p-4 sm:p-5">
 
-      <h2 className="mb-2 text-sm font-semibold text-white">
+      <h2 className="mb-2 text-base font-semibold text-white">
         {t('languagesTime')}
       </h2>
 
-      <p className="mb-4 text-xs text-[#96969E]">
+      <p className="mb-4 text-[13px] text-[#B8B8BF]">
         {t('languagesMonth')}
       </p>
 
-      <span className="text-xs text-[#96969E]">
+      <span className="text-[13px] text-[#B8B8BF]">
         {t('katas')}
       </span>
 
-      <div className="h-[280px] w-full">
+      <div className="min-h-[320px] sm:min-h-[360px] w-full" style={{ height: 260 + Math.ceil(languages.length / 3) * 26 }}>
 
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height="100%" onResize={setChartWidth}>
 
           <BarChart
             data={chartData}
-            margin={{ top: 20, right: 10, left: -15, bottom: 5 }}
+            margin={{ top: 20, right: 16, left: -4, bottom: 5 }}
           >
 
             <CartesianGrid
@@ -88,19 +90,20 @@ export const Cont_Ling_Tempo = ({ data }: Props) => {
             />
 
             <XAxis
+              minTickGap={14}
               dataKey="periodo" tickFormatter={period}
-              stroke="#96969E"
+              stroke="#B8B8BF"
               tickLine={false}
               axisLine={false}
-              tick={{ fontSize: 11 }}
+              tick={{ fontSize: 12 }}
             />
 
             <YAxis tickFormatter={count}
-              stroke="#96969E"
+              stroke="#B8B8BF"
               tickLine={false}
               axisLine={false}
               allowDecimals={false}
-              tick={{ fontSize: 11 }}
+              tick={{ fontSize: 12 }}
             />
 
             <Tooltip formatter={count} labelFormatter={period}
@@ -117,7 +120,7 @@ export const Cont_Ling_Tempo = ({ data }: Props) => {
               iconType="square"
               iconSize={10}
               wrapperStyle={{
-                fontSize: '11px',
+                fontSize: '13px',
                 paddingTop: '10px',
               }}
             />
@@ -133,12 +136,12 @@ export const Cont_Ling_Tempo = ({ data }: Props) => {
                 maxBarSize={50}
               >
 
-                {index === languages.length - 1 && (
+                {index === languages.length - 1 && periods.length * 36 <= chartWidth - 72 && (
                   <LabelList formatter={count}
                     dataKey="total"
                     position="top"
                     fill="#D1D1D6"
-                    fontSize={11}
+                    fontSize={12}
                   />
                 )}
 

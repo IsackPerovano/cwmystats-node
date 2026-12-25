@@ -65,13 +65,13 @@ export const Tag_Ling_Rank = ({ data }: Props) => {
   };
 
   return (
-    <div className="w-full rounded-lg border border-[#303136] bg-[#222327] p-4">
+    <div className="w-full rounded-lg border border-[#303136] bg-[#222327] p-4 sm:p-5">
 
-      <h2 className="mb-2 text-sm font-semibold text-white">
+      <h2 className="mb-2 text-base font-semibold text-white">
         {t('skills')}
       </h2>
 
-      <p className="mb-4 text-xs text-[#96969E]">
+      <p className="mb-4 text-[13px] text-[#B8B8BF]">
         {t('matrix')}
       </p>
 
@@ -86,7 +86,7 @@ export const Tag_Ling_Rank = ({ data }: Props) => {
               {tags.map((tag) => (
                 <th
                   key={tag}
-                  className="min-w-[80px] pb-2 text-center text-xs font-normal text-[#96969E]"
+                  className="min-w-[80px] [overflow-wrap:normal] px-1 pb-2 text-center text-[13px] font-normal text-[#B8B8BF]"
                 >
                   {tag}
                 </th>
@@ -101,7 +101,7 @@ export const Tag_Ling_Rank = ({ data }: Props) => {
 
               <tr key={language}>
 
-                <td className="whitespace-nowrap pr-3 text-xs text-[#D1D1D6]">
+                <td className="whitespace-nowrap pr-3 text-[13px] text-[#D1D1D6]">
                   {language}
                 </td>
 
@@ -117,7 +117,7 @@ export const Tag_Ling_Rank = ({ data }: Props) => {
                           ? `${language} · ${tag}: ${t('kyu', { value: decimal(average, 2) })}`
                           : t('noData')
                       }
-                      className="h-11 rounded-sm text-center text-xs text-white"
+                      className="h-11 rounded-sm text-center text-[13px] text-white"
                       style={{
                         backgroundColor: average !== null
                           ? getHeatColor(average)
@@ -143,13 +143,13 @@ export const Tag_Ling_Rank = ({ data }: Props) => {
       {/* Legenda */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
 
-        <span className="text-xs text-[#96969E]">
+        <span className="text-[13px] text-[#B8B8BF]">
           {t('intensity')}
         </span>
 
         <div className="flex items-center gap-1">
 
-          <span className="mr-1 text-xs text-[#96969E]">
+          <span className="mr-1 text-[13px] text-[#B8B8BF]">
             {t('kyu', { value: 8 })}
           </span>
 
@@ -163,7 +163,7 @@ export const Tag_Ling_Rank = ({ data }: Props) => {
             />
           ))}
 
-          <span className="ml-1 text-xs text-[#96969E]">
+          <span className="ml-1 text-[13px] text-[#B8B8BF]">
             {t('kyu', { value: 1 })}
           </span>
 

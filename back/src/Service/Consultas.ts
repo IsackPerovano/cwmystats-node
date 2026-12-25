@@ -9,12 +9,21 @@ type Filtros = {
 };
 
 
-export const consulta = async (username: string) => {
+export const consulta = (username: string) => prisma.$transaction(
+    tx => estatisticas(username, tx),
+    { 
+        isolationLevel: 'RepeatableRead', 
+        maxWait: 5000,
+        timeout: 20000 
+    },
+);
 
-    const usuario = await prisma.user.findFirst({
-        where: { nome_user: username },
-        select: { id_user: true },
-    });
+async function estatisticas(username: string, prisma: Prisma.TransactionClient) {
+
+    const [usuario] = await prisma.$queryRaw<{ id_user: string }[]>`
+        SELECT id_user FROM "User"
+        WHERE nome_user = ${username} AND expires_at > now() AND import_id IS NULL
+    `;
 
     if (!usuario) {
         return null;
@@ -177,7 +186,7 @@ export const consultaDinamica = async (username: string, filtros: Filtros = {}) 
             FROM "User_Completed" uc
             JOIN "User" u ON u.id_user = uc.user_id
             JOIN "Challanges" c ON c.id_challange = uc.challange_id
-            WHERE u.nome_user = ${username}
+            WHERE u.nome_user = ${username} AND u.expires_at > now() AND u.import_id IS NULL
                 ${condPeriodo} ${condLinguagem} ${condRank}
                 ${tag ? Prisma.sql`AND EXISTS (
                     SELECT 1 FROM "Challanges_Tags" ct

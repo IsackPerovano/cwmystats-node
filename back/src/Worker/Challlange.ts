@@ -1,36 +1,19 @@
-import { Worker, Job } from "bullmq";
-import { challengeUpdateQueue, connection, kataDetailsQueue, tagQueue } from "../Config/redis.js";
+import { challengeUpdateQueue, etapa, kataDetailsQueue, worker } from '../Config/redis.js';
+import { codewars, type Details } from '../Service/Codewars.js';
 
-console.log(" [WorkerInit] Challlange (Fetch Detalhes) rodando...");
-
-export const Challlange = new Worker(kataDetailsQueue.name, async (job: Job) => {
-    console.log(` [Challlange] Job recebido ID: ${job.id}`);
-
-    try {
-        if (job.name === 'Desafios') {
-            const { kata_id } = job.data;
-
-            if (!kata_id) {
-                console.log(' [Challlange] Erro: kata_id veio vazio');
-                return;
-            }
-
-            const URL_CHALLANGE = `https://www.codewars.com/api/v1/code-challenges/${kata_id}`;
-            const response = await fetch(URL_CHALLANGE);
-
-            if (!response.ok) {
-                console.log(` [Challlange] Falha ao buscar detalhes do kata: ${kata_id}`);
-                return;
-            }
-
-            const dadoC = await response.json();
-
-            console.log(` [CASCATA] Repassando dadoC e kata_id para o WorkerChallanges2...`);
-            await challengeUpdateQueue.add('ProcessamentoDesafioAtulizar', { kata_id, dadoC });
-            await tagQueue.add('ProcessamentoTag', { kata_id, dadoC });
+export const Challlange = worker(kataDetailsQueue, async job => {
+    const details: Details[] = [];
+    for (const id of job.data.ids) {
+        const kata = await codewars<Details>('code-challenges/' + encodeURIComponent(id));
+        if (kata.id !== id || !Array.isArray(kata.tags) ||
+            kata.tags.some(tag => typeof tag !== 'string' || !tag.trim()) ||
+            (kata.rank !== null && !Number.isInteger(kata.rank?.id))) {
+            throw new Error('Detalhes de kata incompletos');
         }
-    } catch (error) {
-        console.error(' [Challlange Error]:', error);
-        throw error;
+        details.push({
+            id, tags: kata.tags.map(tag => tag.trim()), category: kata.category,
+            rank: kata.rank ? { id: Math.abs(kata.rank.id) } : null,
+        });
     }
-}, { connection });
+    await etapa(challengeUpdateQueue, 'ProcessamentoDesafioAtulizar', { details });
+});

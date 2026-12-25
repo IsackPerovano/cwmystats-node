@@ -1,4 +1,8 @@
 {
+  "png": "Download PNG",
+  "pdf": "Download PDF",
+  "preparing": "Preparing download…",
+  "downloadError": "Download failed. Please try again.",
   "github": "IsackPerovano on GitHub (opens in a new tab)",
   "search": "Search",
   "username": "Your Codewars username",

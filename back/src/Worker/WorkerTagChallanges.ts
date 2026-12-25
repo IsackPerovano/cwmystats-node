@@ -1,30 +1,23 @@
-import { Worker, Job } from "bullmq";
-import { prisma } from "../Config/prisma.js";
-import { randomUUID } from "node:crypto";
-import { challengeTagQueue, connection } from "../Config/redis.js";
+import { prisma } from '../Config/prisma.js';
+import { challengeTagQueue, worker } from '../Config/redis.js';
+import type { Details } from '../Service/Codewars.js';
 
-export const WorkerTagChallanges = new Worker(challengeTagQueue.name, async (job: Job) => {
-    if (job.name !== 'ProcessamentoDesafioTags') {
-        throw new Error(`Job não suportado na fila de relações desafio-tag: ${job.name}`);
-    }
-
-    const { kata_id, id_tag } = job.data;
-    if (typeof kata_id !== 'string' || !kata_id || typeof id_tag !== 'string' || !id_tag) {
-        throw new Error('Job de relação desafio-tag inválido: kata_id ou id_tag ausente');
-    }
-
-    const existingRelation = await prisma.challanges_Tags.findFirst({
-        where: { challange_id: kata_id, tags_id: id_tag },
-        select: { id: true },
+export const WorkerTagChallanges = worker(challengeTagQueue, async job => {
+    const details: Details[] = job.data.details;
+    const tags = await prisma.tags.findMany({
+        where: { tag_name: { in: details.flatMap(k => k.tags) } },
     });
-
-    if (!existingRelation) {
-        await prisma.challanges_Tags.create({
-            data: {
-                id: randomUUID(),
-                challange_id: kata_id,
-                tags_id: id_tag,
-            },
+    const ids = new Map(tags.map(tag => [tag.tag_name, tag.id]));
+    const links = details.flatMap(k => k.tags.map(name => {
+        const tags_id = ids.get(name);
+        if (!tags_id) throw new Error('Tag ausente');
+        return { challange_id: k.id, tags_id };
+    }));
+    await prisma.$transaction(async tx => {
+        if (links.length) await tx.challanges_Tags.createMany({ data: links, skipDuplicates: true });
+        await tx.challanges.updateMany({
+            where: { id_challange: { in: details.map(k => k.id) } },
+            data: { details_ready: true },
         });
-    }
-}, { connection });
+    });
+});

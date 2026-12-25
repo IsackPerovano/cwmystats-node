@@ -60,7 +60,7 @@ export const Cont_Tags_Tempo = ({ data }: Props) => {
     series.push({
       name: t('others'),
       key: 'others',
-      color: '#96969E',
+      color: '#B8B8BF',
     });
   }
 
@@ -105,23 +105,23 @@ export const Cont_Tags_Tempo = ({ data }: Props) => {
   });
 
   return (
-    <div className="w-full rounded-lg border border-[#303136] bg-[#222327] p-4">
+    <div className="w-full rounded-lg border border-[#303136] bg-[#222327] p-4 sm:p-5">
 
-      <h2 className="mb-2 text-sm font-semibold text-white">
+      <h2 className="mb-2 text-base font-semibold text-white">
         {t('topicsTime')}
       </h2>
 
-      <p className="mb-4 text-xs text-[#96969E]">
+      <p className="mb-4 text-[13px] text-[#B8B8BF]">
         {t('topicsMonth')}
       </p>
 
-      <div className="h-[280px] w-full">
+      <div className="h-[320px] sm:h-[360px] w-full">
 
         <ResponsiveContainer width="100%" height="100%">
 
           <AreaChart
             data={chartData}
-            margin={{ top: 10, right: 10, left: -10, bottom: 5 }}
+            margin={{ top: 10, right: 16, left: -4, bottom: 5 }}
           >
 
             <CartesianGrid
@@ -130,21 +130,22 @@ export const Cont_Tags_Tempo = ({ data }: Props) => {
             />
 
             <XAxis
+              minTickGap={14}
               dataKey="periodo" tickFormatter={period}
-              stroke="#96969E"
+              stroke="#B8B8BF"
               tickLine={false}
               axisLine={false}
-              tick={{ fontSize: 11 }}
+              tick={{ fontSize: 12 }}
             />
 
             <YAxis
               domain={[0, 100]}
               ticks={[0, 25, 50, 75, 100]}
               tickFormatter={(value) => `${count(value)}%`}
-              stroke="#96969E"
+              stroke="#B8B8BF"
               tickLine={false}
               axisLine={false}
-              tick={{ fontSize: 11 }}
+              tick={{ fontSize: 12 }}
             />
 
             <Tooltip labelFormatter={period}
@@ -163,7 +164,7 @@ export const Cont_Tags_Tempo = ({ data }: Props) => {
               iconType="square"
               iconSize={10}
               wrapperStyle={{
-                fontSize: '11px',
+                fontSize: '13px',
                 paddingTop: '10px',
               }}
             />
